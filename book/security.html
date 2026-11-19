@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-5a8f4123.js";
+            window.path_to_searchindex_js = "searchindex-7e62f57d.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-3f25100c.js"></script>
@@ -201,9 +201,8 @@ the keyfile.</li>
 <p>Keep that value out of the database directory and out of version control — the
 whole point of sealing at rest is that the two never travel together.</p>
 <h2 id="multi-tenancy"><a class="header" href="#multi-tenancy">Multi-tenancy</a></h2>
-<p>A tenant prefixes every key with <code>{tenant}:</code>.</p>
-<pre><code class="language-rust">let mut db = SovereignDB::open(&amp;dir)?.with_tenant("acme");
-db.put("key", b"value")?;   // stored as "acme:key"</code></pre>
+<p>A tenant prefixes every key with <code>{tenant}:</code>. A handle bound to <code>acme</code> writes
+<code>key</code> as <code>acme:key</code>, and a handle without a tenant cannot see it.</p>
 <p><strong>This is a key prefix, not an authorization policy.</strong> A handle bound to a
 tenant sees only its prefix; a handle without one sees everything. It prevents
 accidents between tenants that share a database — it is not access control, and

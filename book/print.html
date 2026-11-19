@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-5a8f4123.js";
+            window.path_to_searchindex_js = "searchindex-7e62f57d.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-3f25100c.js"></script>
@@ -406,9 +406,8 @@ the keyfile.</li>
 <p>Keep that value out of the database directory and out of version control — the
 whole point of sealing at rest is that the two never travel together.</p>
 <h2 id="multi-tenancy"><a class="header" href="#multi-tenancy">Multi-tenancy</a></h2>
-<p>A tenant prefixes every key with <code>{tenant}:</code>.</p>
-<pre><code class="language-rust">let mut db = SovereignDB::open(&amp;dir)?.with_tenant("acme");
-db.put("key", b"value")?;   // stored as "acme:key"</code></pre>
+<p>A tenant prefixes every key with <code>{tenant}:</code>. A handle bound to <code>acme</code> writes
+<code>key</code> as <code>acme:key</code>, and a handle without a tenant cannot see it.</p>
 <p><strong>This is a key prefix, not an authorization policy.</strong> A handle bound to a
 tenant sees only its prefix; a handle without one sees everything. It prevents
 accidents between tenants that share a database — it is not access control, and
@@ -504,19 +503,17 @@ No compiler, no build step, no service to install.</p>
 <tr><td>Python</td><td><code>pip install b4n1-db</code></td><td><code>b4n1-db</code> (module <code>b4n1db</code>)</td></tr>
 <tr><td>Node.js</td><td><code>npm install b4n1-db</code></td><td><code>b4n1-db</code></td></tr>
 <tr><td>.NET</td><td><code>dotnet add package B4n1.Db</code></td><td><code>B4n1.Db</code></td></tr>
-<tr><td>Java</td><td><code>com.b4n1:b4n1-db</code> from the bundled JAR</td><td><code>b4n1-db</code></td></tr>
 <tr><td>Ruby</td><td><code>gem install b4n1-db</code></td><td><code>b4n1-db</code></td></tr>
-<tr><td>PHP</td><td><code>composer require b4n1/b4n1-db</code></td><td><code>b4n1/b4n1-db</code></td></tr>
-<tr><td>Go</td><td><code>go get github.com/B4N1-com/b4n1-db/polyglot/go</code></td><td><code>b4n1db</code></td></tr>
 </tbody>
 </table>
 </div>
+<p>Java, PHP and Go wrappers ship <strong>in the package archive</strong> (a JAR with its native
+library, a Composer package and a Go module) rather than through their central
+registries, which are tracked separately. Take them from the archive you were
+given, not from a registry that does not carry them yet.</p>
 <p>Platforms: Linux x86_64 and arm64, macOS Intel and Apple silicon, Windows
 x86_64. If no build matches your platform the install fails rather than handing
 you a wrapper that cannot run.</p>
-<p>The Java artifact ships as a JAR with its native library next to it; publishing
-to the central Maven repository is tracked separately, so use the bundled JAR
-until that channel is open.</p>
 <h2 id="python"><a class="header" href="#python">Python</a></h2>
 <pre><code class="language-python">from b4n1db import DB
 
