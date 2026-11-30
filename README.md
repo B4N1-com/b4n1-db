@@ -4,6 +4,8 @@
 
 # 🗄️ b4n1-db
 
+[English](README.md) · [Español](i18n/README.es.md) · [Deutsch](i18n/README.de.md) · [Français](i18n/README.fr.md) · [Italiano](i18n/README.it.md) · [Português (BR)](i18n/README.pt-BR.md) · [Русский](i18n/README.ru.md) · [العربية](i18n/README.ar.md) · [हिन्दी](i18n/README.hi.md) · [日本語](i18n/README.ja.md) · [한국어](i18n/README.ko.md) · [中文](i18n/README.zh-CN.md)
+
 **The sovereign embedded data layer. One handle, eight engines — Python, Node.js, Ruby, PHP, Java, .NET and Go.** KV, SQL, graph, documents, queues, vectors and a Merkle-DAG audit log in one local, dependency-free core. No daemon, no network, no external database.
 
 [![License](https://img.shields.io/badge/license-BUSL--1.1-blue.svg)](LICENSE)
@@ -17,6 +19,8 @@
 [![RubyGems](https://img.shields.io/gem/v/b4n1-db.svg)](https://rubygems.org/gems/b4n1-db)
 [![Packagist](https://img.shields.io/packagist/v/b4n1/b4n1-db.svg)](https://packagist.org/packages/b4n1/b4n1-db)
 [![Go Reference](https://pkg.go.dev/badge/github.com/B4N1-com/b4n1-db/sdks/go.svg)](https://pkg.go.dev/github.com/B4N1-com/b4n1-db/sdks/go)
+
+> **📖 Full manual — [b4n1-com.github.io/b4n1-db](https://b4n1-com.github.io/b4n1-db/)**
 
 </div>
 
@@ -161,3 +165,4 @@ Business Source License 1.1 (BUSL-1.1). See [LICENSE](LICENSE) and [EULA.txt](EU
 ---
 
 *Part of the [B4N1 ecosystem](https://b4n1.com).*
+
