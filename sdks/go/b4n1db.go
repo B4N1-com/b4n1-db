@@ -9,10 +9,12 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"runtime"
 )
 
 // Version is the SDK version and tracks the crate version.
-const Version = "0.1.4"
+const Version = "0.1.6"
 
 // Stats mirrors the JSON emitted by `b4n1-db --json stats`.
 type Stats struct {
@@ -62,11 +64,34 @@ func New(path string) *DB {
 	return db
 }
 
-// Binary resolves the b4n1-db binary: B4N1_DB_BIN, then PATH.
+// Binary resolves the b4n1-db binary: B4N1_DB_BIN, then the bundled copy in
+// bin/, then PATH.
 func Binary() (string, error) {
 	if env := os.Getenv("B4N1_DB_BIN"); env != "" {
 		if _, err := os.Stat(env); err == nil {
 			return env, nil
+		}
+	}
+	// The name scripts/bundle-sdk-binaries.sh writes into bin/; without it a
+	// module consumer got a wrapper with no engine.
+	name := "b4n1-db-linux-amd64"
+	switch runtime.GOOS {
+	case "darwin":
+		name = "b4n1-db-macos-x64"
+		if runtime.GOARCH == "arm64" {
+			name = "b4n1-db-macos-arm64"
+		}
+	case "windows":
+		name = "b4n1-db-windows-amd64.exe"
+	case "linux":
+		if runtime.GOARCH == "arm64" {
+			name = "b4n1-db-linux-arm64"
+		}
+	}
+	for _, dir := range []string{"bin", filepath.Join("..", "bin")} {
+		candidate := filepath.Join(dir, name)
+		if _, err := os.Stat(candidate); err == nil {
+			return candidate, nil
 		}
 	}
 	if found, err := exec.LookPath("b4n1-db"); err == nil {

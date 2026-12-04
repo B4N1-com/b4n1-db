@@ -1,0 +1,11 @@
+{
+  "crate": "b4n1-db",
+  "version": "0.1.6",
+  "platform": "windows-ia32",
+  "triple": "i686-pc-windows-gnu",
+  "sha256": "a93547438ed63ec5a470d58a16bdadf437fca71ae1d25faa4503d776a83390e3",
+  "source_commit": "e463695ddc106309343617cb0f0373dea9dda0d3",
+  "build_host": "vmi1309519-x86_64",
+  "built_at": "2026-12-04T06:26:13+01:00",
+  "builder": "sdks/scripts/build-platform.sh"
+}

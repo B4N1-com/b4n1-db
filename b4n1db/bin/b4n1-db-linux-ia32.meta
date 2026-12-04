@@ -1,0 +1,11 @@
+{
+  "crate": "b4n1-db",
+  "version": "0.1.6",
+  "platform": "linux-ia32",
+  "triple": "i686-unknown-linux-musl",
+  "sha256": "8c5717c1063d938508d93e9e720492d3ac6d3238dc594503c7dc79ecd127a64c",
+  "source_commit": "e463695ddc106309343617cb0f0373dea9dda0d3",
+  "build_host": "vmi1309519-x86_64",
+  "built_at": "2026-12-04T04:40:30+01:00",
+  "builder": "sdks/scripts/build-platform.sh"
+}

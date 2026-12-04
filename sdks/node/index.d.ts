@@ -144,5 +144,5 @@ export declare class DB {
   demo(): string;
 }
 
-/** SDK version, always equal to the crate version (0.1.4). */
+/** SDK version, always equal to the crate version (0.1.6). */
 export declare const SDK_VERSION: string;
