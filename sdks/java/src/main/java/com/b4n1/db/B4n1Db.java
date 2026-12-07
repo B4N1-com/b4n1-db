@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit;
  */
 public final class B4n1Db {
 
-    public static final String VERSION = "0.1.6";
+    public static final String VERSION = "0.1.7";
 
     private static final long TIMEOUT_SECONDS = 60;
 

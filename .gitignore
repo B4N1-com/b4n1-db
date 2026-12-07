@@ -4,3 +4,6 @@
 node_modules/
 __pycache__/
 *.pyc
+
+# artefactos de construcción que no viajan en la vitrina (§10m)
+sdks/*/*.gem

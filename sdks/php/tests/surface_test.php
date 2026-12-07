@@ -9,7 +9,10 @@ declare(strict_types=1);
  * `php tests/surface_test.php` and B4N1_DB_BIN pointing at the build.
  */
 
-require_once __DIR__ . '/../src/DB.php';
+// PSR-4 exige que el fichero se llame como la clase: se renombro DB.php a
+// Db.php y este require se quedo atras (nada ejecutaba el fichero, asi que
+// nadie lo vio).
+require_once __DIR__ . '/../src/Db.php';
 foreach (['Engine', 'Kv', 'Sql', 'Graph', 'Doc', 'Queue', 'Vector', 'Audit', 'Migration', 'Transfer'] as $class) {
     require_once __DIR__ . '/../src/Engines/' . $class . '.php';
 }

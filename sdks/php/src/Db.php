@@ -24,7 +24,7 @@ use B4n1\Db\Engines\Vector;
  */
 final class Db
 {
-    public const VERSION = '0.1.4';
+    public const VERSION = '0.1.7';
 
     private string $path;
 
@@ -99,12 +99,26 @@ final class Db
         return $this->decode($this->run(true, $args));
     }
 
-    /** Resolves the binary: B4N1_DB_BIN, then PATH. */
+    /** Resolves the binary: B4N1_DB_BIN, then the bundled copy, then PATH. */
     public static function binary(): string
     {
         $env = getenv('B4N1_DB_BIN');
         if (is_string($env) && is_file($env)) {
             return $env;
+        }
+
+        // The names scripts/bundle-sdk-binaries.sh writes into bin/. Without
+        // this the Packagist package handed the client a wrapper with no engine.
+        $names = [
+            'Linux-x86_64' => 'b4n1-db-linux-amd64',
+            'Linux-aarch64' => 'b4n1-db-linux-arm64',
+            'Darwin-x86_64' => 'b4n1-db-macos-x64',
+            'Darwin-arm64' => 'b4n1-db-macos-arm64',
+            'Windows-AMD64' => 'b4n1-db-windows-amd64.exe',
+        ];
+        $name = $names[PHP_OS_FAMILY . '-' . php_uname('m')] ?? null;
+        if ($name !== null && is_file(__DIR__ . '/../bin/' . $name)) {
+            return __DIR__ . '/../bin/' . $name;
         }
         foreach (explode(PATH_SEPARATOR, (string) getenv('PATH')) as $dir) {
             $candidate = $dir . DIRECTORY_SEPARATOR . 'b4n1-db';
