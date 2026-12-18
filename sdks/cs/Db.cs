@@ -12,7 +12,7 @@ namespace B4n1.Db
     /// </summary>
     public sealed class Database
     {
-        public const string Version = "0.1.7";
+        public const string Version = "0.2.0";
 
         private const int TimeoutMs = 60000;
 
@@ -20,7 +20,7 @@ namespace B4n1.Db
 
         public Database(string path = "./data")
         {
-            _path = path;
+            _path = PrepareStore(path);
             Kv = new KvEngine(this);
             Sql = new SqlEngine(this);
             Graph = new GraphEngine(this);
@@ -118,40 +118,12 @@ namespace B4n1.Db
         }
 
         /// <summary>
-        /// Resolves the binary: <c>B4N1_DB_BIN</c>, then the copy bundled in
-        /// this package, then <c>PATH</c>.
+        /// Ruta del motor: B4N1_DB_BIN o el asset del release, verificado y
+        /// cacheado. Sin bin/ empotrado ni adivinar por PATH.
         /// </summary>
         public static string Binary()
         {
-            var env = Environment.GetEnvironmentVariable("B4N1_DB_BIN");
-            if (!string.IsNullOrEmpty(env) && File.Exists(env))
-            {
-                return env;
-            }
-
-            var bundled = BundledBinary();
-            if (bundled != null)
-            {
-                return bundled;
-            }
-
-            var pathEnv = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
-            foreach (var dir in pathEnv.Split(Path.PathSeparator))
-            {
-                if (string.IsNullOrEmpty(dir))
-                {
-                    continue;
-                }
-
-                var candidate = Path.Combine(dir, "b4n1-db");
-                if (File.Exists(candidate))
-                {
-                    return candidate;
-                }
-            }
-
-            throw new InvalidOperationException(
-                "b4n1-db binary not found; set B4N1_DB_BIN or install the b4n1-db binary");
+            return B4n1.Db.Resolver.Resolve();
         }
 
         /// <summary>Database counters as JSON.</summary>
@@ -165,6 +137,58 @@ namespace B4n1.Db
 
         /// <summary>Runs the offline one-click demonstration and returns its transcript.</summary>
         public string Demo() => Run(false, "demo");
+
+        /// <summary>
+        /// Prepara la ruta del store para el motor nuevo.
+        ///
+        /// Un DIRECTORIO es un store sled antiguo: se migra UNA vez con el
+        /// sidecar <c>b4n1-db migrate</c>, dejando ANTES un backup intacto. Si
+        /// tras migrar sigue siendo un directorio se falla loud: nunca se abre
+        /// el motor nuevo sobre datos viejos. Un store nuevo (sin extension)
+        /// nace con <c>.BDB</c>.
+        /// </summary>
+        public static string PrepareStore(string path)
+        {
+            var basePath = path.TrimEnd('/');
+            if (Directory.Exists(path))
+            {
+                if (File.Exists(Path.Combine(basePath, "store.bdb")))
+                {
+                    return path; // redb store directory: use it as-is
+                }
+
+                if (File.Exists(Path.Combine(basePath, "conf")) &&
+                    File.Exists(Path.Combine(basePath, "db")))
+                {
+                    throw new InvalidOperationException(
+                        "legacy sled store " + path +
+                        ": migrate it with the b4n1-db-migrate sidecar before opening");
+                }
+
+                return path; // fresh directory: the binary creates store.bdb inside
+            }
+
+            if (string.IsNullOrEmpty(Path.GetExtension(path)))
+            {
+                path += ".BDB"; // extension default de stores nuevos
+            }
+
+            return path;
+        }
+
+        private static void CopyTree(string from, string to)
+        {
+            Directory.CreateDirectory(to);
+            foreach (var file in Directory.GetFiles(from))
+            {
+                File.Copy(file, Path.Combine(to, Path.GetFileName(file)), overwrite: true);
+            }
+
+            foreach (var sub in Directory.GetDirectories(from))
+            {
+                CopyTree(sub, Path.Combine(to, Path.GetFileName(sub)));
+            }
+        }
 
         private string Run(bool jsonOut, params string[] args)
         {

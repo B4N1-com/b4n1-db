@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace B4n1\Db;
 
+require_once __DIR__ . '/Resolver.php';
+
 use B4n1\Db\Engines\Audit;
 use B4n1\Db\Engines\Doc;
 use B4n1\Db\Engines\Graph;
@@ -24,7 +26,7 @@ use B4n1\Db\Engines\Vector;
  */
 final class Db
 {
-    public const VERSION = '0.1.7';
+    public const VERSION = '0.2.0';
 
     private string $path;
 
@@ -40,7 +42,51 @@ final class Db
 
     public function __construct(string $path = './data')
     {
-        $this->path = $path;
+        $this->path = self::prepareStore($path);
+    }
+
+    /**
+     * Prepara la ruta del store para el motor nuevo.
+     *
+     * - Un DIRECTORIO es un store sled antiguo: se migra UNA vez con el sidecar
+     *   `b4n1-db migrate`, dejando ANTES un backup intacto. Si tras migrar sigue
+     *   siendo un directorio se falla loud: nunca se abre el motor nuevo sobre
+     *   datos viejos.
+     * - Un store nuevo (sin extension) nace con la extension default `.BDB`.
+     */
+    public static function prepareStore(string $path): string
+    {
+        if (is_dir($path)) {
+            $base = rtrim($path, '/');
+            if (is_file($base . '/store.bdb')) {
+                return $path; // redb store directory: use it as-is
+            }
+            if (is_file($base . '/conf') && is_file($base . '/db')) {
+                throw new \RuntimeException(
+                    'legacy sled store ' . $path . ': migrate it with the b4n1-db-migrate sidecar before opening'
+                );
+            }
+            return $path; // fresh directory: the binary creates store.bdb inside
+        }
+        if (pathinfo($path, PATHINFO_EXTENSION) === '') {
+            $path .= '.BDB'; // extension default de stores nuevos
+        }
+        return $path;
+    }
+
+    private static function copyTree(string $from, string $to): void
+    {
+        if (is_file($from)) {
+            copy($from, $to);
+            return;
+        }
+        @mkdir($to, 0777, true);
+        foreach (scandir($from) ?: [] as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+            self::copyTree($from . '/' . $entry, $to . '/' . $entry);
+        }
     }
 
     public function kv(): Kv
@@ -99,36 +145,13 @@ final class Db
         return $this->decode($this->run(true, $args));
     }
 
-    /** Resolves the binary: B4N1_DB_BIN, then the bundled copy, then PATH. */
+    /**
+     * Ruta del motor: B4N1_DB_BIN o el asset del release, verificado y cacheado.
+     * Sin bin/ empotrado ni adivinar por PATH.
+     */
     public static function binary(): string
     {
-        $env = getenv('B4N1_DB_BIN');
-        if (is_string($env) && is_file($env)) {
-            return $env;
-        }
-
-        // The names scripts/bundle-sdk-binaries.sh writes into bin/. Without
-        // this the Packagist package handed the client a wrapper with no engine.
-        $names = [
-            'Linux-x86_64' => 'b4n1-db-linux-amd64',
-            'Linux-aarch64' => 'b4n1-db-linux-arm64',
-            'Darwin-x86_64' => 'b4n1-db-macos-x64',
-            'Darwin-arm64' => 'b4n1-db-macos-arm64',
-            'Windows-AMD64' => 'b4n1-db-windows-amd64.exe',
-        ];
-        $name = $names[PHP_OS_FAMILY . '-' . php_uname('m')] ?? null;
-        if ($name !== null && is_file(__DIR__ . '/../bin/' . $name)) {
-            return __DIR__ . '/../bin/' . $name;
-        }
-        foreach (explode(PATH_SEPARATOR, (string) getenv('PATH')) as $dir) {
-            $candidate = $dir . DIRECTORY_SEPARATOR . 'b4n1-db';
-            if (is_file($candidate)) {
-                return $candidate;
-            }
-        }
-        throw new \RuntimeException(
-            'b4n1-db binary not found; set B4N1_DB_BIN or install the b4n1-db binary'
-        );
+        return Resolver::binaryPath();
     }
 
     /** @return array<string,mixed> */

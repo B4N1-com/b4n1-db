@@ -4,12 +4,14 @@
 # All storage, SQL, graph, vector and audit logic lives in the binary; this
 # library only invokes it.
 require "json"
+require "fileutils"
 require "open3"
+require_relative "resolver"
 
 require_relative "b4n1db/engines"
 
 module B4n1Db
-  VERSION = "0.1.7"
+  VERSION = "0.2.0"
 
   class Error < StandardError; end
   class BinaryNotFound < Error; end
@@ -27,21 +29,30 @@ module B4n1Db
   # Resolves the binary: B4N1_DB_BIN, then the copy bundled in this gem, then
   # PATH. The bundled copy is what lets `gem install b4n1-db` work with no
   # extra download.
+  # Ruta del motor: B4N1_DB_BIN o el asset del release, verificado y cacheado.
+  # Sin bin/ empotrado ni adivinar por PATH.
   def self.binary
-    env = ENV["B4N1_DB_BIN"]
-    return env if env && File.file?(env)
+    B4n1DbResolver.binary_path
+  end
 
-    name = BUNDLED[RUBY_PLATFORM]
-    if name
-      bundled = File.expand_path(File.join("..", "bin", name), __dir__)
-      return bundled if File.file?(bundled)
+  # Prepara la ruta del store para el motor nuevo.
+  #
+  # - Un DIRECTORIO es un store sled antiguo: se migra UNA vez con el sidecar
+  #   `b4n1-db migrate`, dejando ANTES un backup intacto. Si tras migrar sigue
+  #   siendo un directorio se falla loud: nunca se abre el motor nuevo sobre
+  #   datos viejos.
+  # - Un store nuevo (sin extension) nace con la extension default `.BDB`.
+  def self.prepare_store(path)
+    if File.directory?(path)
+      return path if File.file?(File.join(path, "store.bdb")) # redb store
+
+      if File.file?(File.join(path, "conf")) && File.file?(File.join(path, "db"))
+        raise Error, "legacy sled store #{path}: migrate it with the b4n1-db-migrate sidecar before opening"
+      end
+      return path # fresh directory: the binary creates store.bdb inside
     end
-
-    found = ENV["PATH"].to_s.split(File::PATH_SEPARATOR).map { |d| File.join(d, "b4n1-db") }
-                 .find { |c| File.file?(c) }
-    return found if found
-
-    raise BinaryNotFound, "b4n1-db binary not found; set B4N1_DB_BIN or install the b4n1-db binary"
+    path += ".BDB" if File.extname(path).empty? # extension default de stores nuevos
+    path
   end
 
   # Handle to a database directory.
@@ -49,7 +60,7 @@ module B4n1Db
     attr_reader :path, :kv, :sql, :graph, :doc, :queue, :vector, :audit, :migration, :transfer
 
     def initialize(path = "./data")
-      @path = path
+      @path = B4n1Db.prepare_store(path)
       @kv = Kv.new(self)
       @sql = Sql.new(self)
       @graph = Graph.new(self)

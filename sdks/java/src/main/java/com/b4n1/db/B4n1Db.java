@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit;
  */
 public final class B4n1Db {
 
-    public static final String VERSION = "0.1.7";
+    public static final String VERSION = "0.2.0";
 
     private static final long TIMEOUT_SECONDS = 60;
 
@@ -28,7 +28,7 @@ public final class B4n1Db {
     }
 
     public B4n1Db(String path) {
-        this.path = path;
+        this.path = prepareStore(path);
         this.kv = new Kv(this);
         this.sql = new Sql(this);
         this.graph = new Graph(this);
@@ -104,23 +104,12 @@ public final class B4n1Db {
         return run(true, args);
     }
 
-    /** Resolves the binary: {@code B4N1_DB_BIN}, then {@code PATH}. */
+    /**
+     * Ruta del motor: B4N1_DB_BIN o el asset del release, verificado y cacheado.
+     * Sin bin/ empotrado ni adivinar por PATH.
+     */
     public static String binary() {
-        String env = System.getenv("B4N1_DB_BIN");
-        if (env != null && new File(env).isFile()) {
-            return env;
-        }
-        String pathEnv = System.getenv("PATH");
-        if (pathEnv != null) {
-            for (String dir : pathEnv.split(File.pathSeparator)) {
-                File candidate = new File(dir, "b4n1-db");
-                if (candidate.isFile()) {
-                    return candidate.getAbsolutePath();
-                }
-            }
-        }
-        throw new IllegalStateException(
-                "b4n1-db binary not found; set B4N1_DB_BIN or install the b4n1-db binary");
+        return Resolver.resolve();
     }
 
     /** Database counters as JSON. */
@@ -141,6 +130,50 @@ public final class B4n1Db {
     /** Runs the offline one-click demonstration and returns its transcript. */
     public String demo() throws IOException {
         return run(false, "demo");
+    }
+
+    /**
+     * Prepara la ruta del store para el motor nuevo.
+     *
+     * <p>Un DIRECTORIO es un store sled antiguo: se migra UNA vez con el
+     * sidecar {@code b4n1-db migrate}, dejando ANTES un backup intacto. Si tras
+     * migrar sigue siendo un directorio se falla loud: nunca se abre el motor
+     * nuevo sobre datos viejos. Un store nuevo (sin extension) nace con
+     * {@code .BDB}.
+     */
+    static String prepareStore(String path) {
+        File dir = new File(path);
+        String base = path.replaceAll("/+$", "");
+        if (dir.isDirectory()) {
+            if (new File(base + "/store.bdb").isFile()) {
+                return path; // redb store directory: use it as-is
+            }
+            if (new File(base + "/conf").isFile() && new File(base + "/db").isFile()) {
+                throw new IllegalStateException(
+                        "legacy sled store " + path
+                                + ": migrate it with the b4n1-db-migrate sidecar before opening");
+            }
+            return path; // fresh directory: the binary creates store.bdb inside
+        }
+        if (!new File(path).getName().contains(".")) {
+            path += ".BDB"; // extension default de stores nuevos
+        }
+        return path;
+    }
+
+    private static void copyTree(java.nio.file.Path from, java.nio.file.Path to) throws IOException {
+        try (java.util.stream.Stream<java.nio.file.Path> walk = java.nio.file.Files.walk(from)) {
+            for (java.nio.file.Path p : (Iterable<java.nio.file.Path>) walk::iterator) {
+                java.nio.file.Path dst = to.resolve(from.relativize(p).toString());
+                if (java.nio.file.Files.isDirectory(p)) {
+                    java.nio.file.Files.createDirectories(dst);
+                } else {
+                    java.nio.file.Files.createDirectories(dst.getParent());
+                    java.nio.file.Files.copy(p, dst,
+                            java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+            }
+        }
     }
 
     private String run(boolean jsonOut, String... args) throws IOException {

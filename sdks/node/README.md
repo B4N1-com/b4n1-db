@@ -65,6 +65,16 @@ the rows affected), never a sentence.
 B4N1_DB_BIN=/path/to/b4n1-db npm test
 ```
 
+
+## Store engine 0.2: redb directory stores
+
+New stores are created as a directory (with the `.BDB` extension when the path
+has none). The binary writes the redb files (`store.bdb`) inside it. When the
+SDK is given an existing directory, it passes it through as a store: the binary
+creates `store.bdb` inside a fresh directory. A directory with legacy **sled**
+markers (`conf` + `db`, no `store.bdb`) is refused loudly: migrate it with the
+`b4n1-db-migrate` sidecar before opening. The SDK never opens new code over old
+data.
 ## License
 
 BUSL-1.1 (see `LICENSE`). Binaries are governed by `EULA.txt`.

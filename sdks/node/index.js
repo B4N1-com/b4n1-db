@@ -13,7 +13,7 @@ const path = require("node:path");
 
 const { attachEngines } = require("./engines");
 
-const SDK_VERSION = "0.1.7";
+const SDK_VERSION = "0.2.0";
 
 const PLATFORM_BINARIES = {
   "linux-x64": "b4n1-db-linux-amd64",
@@ -31,22 +31,52 @@ function bundledBinary() {
 }
 
 function findBinary() {
-  const fromEnv = process.env.B4N1_DB_BIN;
-  if (fromEnv && fs.existsSync(fromEnv)) return fromEnv;
-  const bundled = bundledBinary();
-  if (bundled) return bundled;
-  const onPath = process.env.PATH.split(path.delimiter)
-    .map((dir) => path.join(dir, "b4n1-db"))
-    .find((candidate) => fs.existsSync(candidate));
-  if (onPath) return onPath;
-  throw new Error(
-    "b4n1-db binary not found; set B4N1_DB_BIN or install the b4n1-db binary",
-  );
+  // El paquete es el SDK, no el motor: sale de B4N1_DB_BIN (puerta offline) o
+  // del asset del release, verificado por SHA-256. Sin bin/ empotrado y sin
+  // adivinar por PATH. La resolucion es sincrona, asi que la descarga corre en
+  // un hijo que ejecuta el resolver y devuelve la ruta.
+  const resolver = path.join(__dirname, 'lib', 'resolver.js');
+  const { execFileSync } = require('node:child_process');
+  const script =
+    `require(${JSON.stringify(resolver)}).resolve()` +
+    `.then((p) => process.stdout.write(p))` +
+    `.catch((e) => { process.stderr.write(String(e.message || e)); process.exit(1); });`;
+  try {
+    return execFileSync(process.execPath, ['-e', script], { encoding: 'utf8' }).trim();
+  } catch (e) {
+    throw new Error(String((e.stderr || e.message || e)).trim());
+  }
+}
+
+/**
+ * Prepara la ruta del store para el motor nuevo.
+ *
+ * - Un DIRECTORIO es un store sled antiguo: se migra UNA vez con el sidecar
+ *   `b4n1-db migrate`, dejando ANTES un backup intacto. Si tras migrar sigue
+ *   siendo un directorio se falla loud: nunca se abre el motor nuevo sobre
+ *   datos viejos.
+ * - Un store nuevo (sin extension) nace con la extension default `.BDB`.
+ */
+function prepareStore(dbPath) {
+  if (fs.existsSync(dbPath) && fs.statSync(dbPath).isDirectory()) {
+    if (fs.existsSync(path.join(dbPath, "store.bdb"))) return dbPath; // redb store
+    if (
+      fs.existsSync(path.join(dbPath, "conf")) &&
+      fs.existsSync(path.join(dbPath, "db"))
+    ) {
+      throw new Error(
+        `legacy sled store ${dbPath}: migrate it with the b4n1-db-migrate sidecar before opening`,
+      );
+    }
+    return dbPath; // fresh directory: the binary creates store.bdb inside
+  }
+  if (!path.extname(dbPath)) dbPath += ".BDB"; // extension default de stores nuevos
+  return dbPath;
 }
 
 class DB {
   constructor(dbPath = "./data") {
-    this.path = dbPath;
+    this.path = prepareStore(dbPath);
     Object.assign(this, attachEngines(this));
   }
 

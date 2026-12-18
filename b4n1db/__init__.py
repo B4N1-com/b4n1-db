@@ -18,7 +18,7 @@ The full contract (9 engines, 50 methods) is `sdk-surface.tsv` in the crate
 root, and the suite fails when a wrapper drifts from it.
 """
 
-__version__ = "0.1.7"
+__version__ = "0.2.0"
 
 import json
 import os
@@ -62,9 +62,22 @@ def _bundled_binary() -> str:
 
 
 def _binary() -> str:
+    """The engine, without embedding it in the package (§10m, 2026-12-14).
+
+    Order: `B4N1_DB_BIN` (the offline door, always wins) → the release asset
+    cached by `_resolve` (downloaded on first use and verified against the
+    tag's SHA256SUMS) → a copy bundled in this wheel (legacy, only for
+    packages built before the migration) → PATH. A missing engine fails with
+    the typed `db-download-failed`, which says the exact file, where to put it
+    and which env var to use.
+    """
     path = os.environ.get("B4N1_DB_BIN")
     if path and os.path.isfile(path):
         return path
+    from ._resolve import resolve  # lazy: zero cost until the engine is needed
+    resolved = resolve(__version__)
+    if resolved:
+        return resolved
     bundled = _bundled_binary()
     if bundled:
         return bundled
@@ -76,11 +89,36 @@ def _binary() -> str:
     )
 
 
+def _prepare_store(path: str) -> str:
+    """Prepara la ruta del store para el motor nuevo.
+
+    - Si es un DIRECTORIO es un store sled antiguo: se migra UNA vez con el
+      sidecar `b4n1-db migrate` y ANTES se deja un backup intacto. Si tras
+      migrar sigue siendo un directorio, se falla loud (nunca se abre el motor
+      nuevo sobre dados viejos).
+    - Un store nuevo (sin extension) nace con la extension default ``.BDB``.
+    """
+    if os.path.isdir(path):
+        if os.path.isfile(os.path.join(path, "store.bdb")):
+            return path  # redb store directory: use it as-is
+        if os.path.isfile(os.path.join(path, "conf")) and os.path.isfile(
+            os.path.join(path, "db")
+        ):
+            raise RuntimeError(
+                f"legacy sled store {path}: migrate it with the b4n1-db-migrate "
+                "sidecar before opening"
+            )
+        return path  # fresh directory: the binary creates store.bdb inside
+    if not os.path.splitext(path)[1]:
+        path += ".BDB"  # extension default de stores nuevos
+    return path
+
+
 class DB:
     """One database directory, nine engines."""
 
     def __init__(self, path: str = "./data"):
-        self.path = path
+        self.path = _prepare_store(path)
         self.kv = Kv(self)
         self.sql = Sql(self)
         self.graph = Graph(self)

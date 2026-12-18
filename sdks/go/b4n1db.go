@@ -10,11 +10,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 )
 
 // Version is the SDK version and tracks the crate version.
-const Version = "0.1.7"
+const Version = "0.2.0"
 
 // Stats mirrors the JSON emitted by `b4n1-db --json stats`.
 type Stats struct {
@@ -27,6 +26,53 @@ type Stats struct {
 type Entry struct {
 	Key   string `json:"key"`
 	Value string `json:"value"`
+}
+
+// prepareStore prepara la ruta del store para el motor nuevo.
+//
+//   - Un DIRECTORIO es un store sled antiguo: se migra UNA vez con el sidecar
+//     `b4n1-db migrate`, dejando ANTES un backup intacto. Si tras migrar sigue
+//     siendo un directorio se falla loud: nunca se abre el motor nuevo sobre
+//     datos viejos.
+//   - Un store nuevo (sin extension) nace con la extension default ".BDB".
+func prepareStore(path string) string {
+	if info, err := os.Stat(path); err == nil && info.IsDir() {
+		if _, err := os.Stat(filepath.Join(path, "store.bdb")); err == nil {
+			return path // redb store directory: use it as-is
+		}
+		_, confErr := os.Stat(filepath.Join(path, "conf"))
+		_, dbErr := os.Stat(filepath.Join(path, "db"))
+		if confErr == nil && dbErr == nil {
+			panic("b4n1-db: legacy sled store " + path +
+				": migrate it with the b4n1-db-migrate sidecar before opening")
+		}
+		return path // fresh directory: the binary creates store.bdb inside
+	}
+	if filepath.Ext(path) == "" {
+		path += ".BDB" // extension default de stores nuevos
+	}
+	return path
+}
+
+func copyTree(from, to string) error {
+	return filepath.Walk(from, func(p string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(from, p)
+		if err != nil {
+			return err
+		}
+		dst := filepath.Join(to, rel)
+		if info.IsDir() {
+			return os.MkdirAll(dst, 0o755)
+		}
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(dst, data, info.Mode())
+	})
 }
 
 // DB is a handle to a database directory. Each engine is a field, one per
@@ -51,6 +97,7 @@ func New(path string) *DB {
 	if path == "" {
 		path = "./data"
 	}
+	path = prepareStore(path)
 	db := &DB{Path: path}
 	db.KV = KV{db}
 	db.SQL = SQL{db}
@@ -64,40 +111,10 @@ func New(path string) *DB {
 	return db
 }
 
-// Binary resolves the b4n1-db binary: B4N1_DB_BIN, then the bundled copy in
-// bin/, then PATH.
+// Binary resolves the engine: B4N1_DB_BIN wins, then the release asset
+// verified by SHA-256. No bundled bin/ and no PATH guessing.
 func Binary() (string, error) {
-	if env := os.Getenv("B4N1_DB_BIN"); env != "" {
-		if _, err := os.Stat(env); err == nil {
-			return env, nil
-		}
-	}
-	// The name scripts/bundle-sdk-binaries.sh writes into bin/; without it a
-	// module consumer got a wrapper with no engine.
-	name := "b4n1-db-linux-amd64"
-	switch runtime.GOOS {
-	case "darwin":
-		name = "b4n1-db-macos-x64"
-		if runtime.GOARCH == "arm64" {
-			name = "b4n1-db-macos-arm64"
-		}
-	case "windows":
-		name = "b4n1-db-windows-amd64.exe"
-	case "linux":
-		if runtime.GOARCH == "arm64" {
-			name = "b4n1-db-linux-arm64"
-		}
-	}
-	for _, dir := range []string{"bin", filepath.Join("..", "bin")} {
-		candidate := filepath.Join(dir, name)
-		if _, err := os.Stat(candidate); err == nil {
-			return candidate, nil
-		}
-	}
-	if found, err := exec.LookPath("b4n1-db"); err == nil {
-		return found, nil
-	}
-	return "", errors.New("b4n1-db binary not found; set B4N1_DB_BIN or install the b4n1-db binary")
+	return resolveEngine()
 }
 
 func (db *DB) run(jsonOut bool, args ...string) ([]byte, error) {
