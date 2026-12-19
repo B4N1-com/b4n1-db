@@ -11,7 +11,7 @@ require_relative "resolver"
 require_relative "b4n1db/engines"
 
 module B4n1Db
-  VERSION = "0.2.0"
+  VERSION = "0.2.1"
 
   class Error < StandardError; end
   class BinaryNotFound < Error; end

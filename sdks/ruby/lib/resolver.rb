@@ -8,7 +8,7 @@ require "uri"
 # El paquete es el SDK: el motor viaja como asset del release v<SDK_VERSION>,
 # se verifica por SHA-256 y se cachea. B4N1_DB_BIN gana siempre.
 module B4n1DbResolver
-  SDK_VERSION = "0.2.0"
+  SDK_VERSION = "0.2.1"
   BIN_ENV = "B4N1_DB_BIN"
   CACHE_ENV = "B4N1_DB_CACHE_DIR"
   BASE_ENV = "B4N1_DB_RELEASE_BASE_URL"

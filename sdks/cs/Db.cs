@@ -12,7 +12,7 @@ namespace B4n1.Db
     /// </summary>
     public sealed class Database
     {
-        public const string Version = "0.2.0";
+        public const string Version = "0.2.1";
 
         private const int TimeoutMs = 60000;
 
