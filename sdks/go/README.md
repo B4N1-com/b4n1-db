@@ -6,7 +6,7 @@ vector and audit logic lives in the binary; this module only invokes it.
 ## Install
 
 ```bash
-go get github.com/B4N1-com/b4n1-db/polyglot/go
+go get github.com/B4N1-com/b4n1-db/sdks/go
 ```
 
 The binary is resolved in this order: `B4N1_DB_BIN`, then `b4n1-db` on `PATH`.

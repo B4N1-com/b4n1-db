@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
-	b4n1db "github.com/B4N1-com/b4n1-db/polyglot/go"
+	b4n1db "github.com/B4N1-com/b4n1-db/sdks/go"
 )
 
 func main() {
