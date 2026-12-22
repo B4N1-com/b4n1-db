@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Order Ledger: local orders, a fulfilment queue and a tamper-evident audit trail.
 
-Uses the published b4n1-db Python SDK (0.2.1). On first use the SDK downloads
+Uses the published b4n1-db Python SDK (0.2.2). On first use the SDK downloads
 the precompiled engine for the platform from the versioned GitHub release,
 verifies its SHA-256 against SHA256SUMS and caches it. No compiler, no server
 and no network after the first call.

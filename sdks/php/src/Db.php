@@ -26,7 +26,7 @@ use B4n1\Db\Engines\Vector;
  */
 final class Db
 {
-    public const VERSION = '0.2.1';
+    public const VERSION = '0.2.2';
 
     private string $path;
 

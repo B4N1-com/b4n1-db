@@ -25,7 +25,7 @@ import java.util.Locale;
 public final class Resolver {
 
     public static final String CRATE = "b4n1-db";
-    public static final String VERSION = "0.2.1";
+    public static final String VERSION = "0.2.2";
     public static final String BIN_ENV = "B4N1_DB_BIN";
     public static final String LEGACY_ENV = "B4N1_DB_BIN_PATH";
     public static final String CACHE_ENV = "B4N1_DB_CACHE_DIR";

@@ -8,7 +8,7 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORK="$(mktemp -d /tmp/order-ledger-verify.XXXXXX)"
-DB_VER=0.2.1
+DB_VER=0.2.2
 CACHE="$WORK/cache/db"
 export B4N1_DB_CACHE_DIR="$CACHE"
 
@@ -54,7 +54,7 @@ import json
 cold = json.load(open("cold.json"))
 warm = json.load(open("warm.json"))
 for label, r in (("cold", cold), ("warm", warm)):
-    assert r["sdk_version"] == "0.2.1", (label, r)
+    assert r["sdk_version"] == "0.2.2", (label, r)
     assert r["orders"] == 8 and r["doc_count"] == 8, (label, r)
     assert r["queue_acked"] == 4, (label, r)
     assert r["queue_nacked_body"] == "order-04", (label, r)

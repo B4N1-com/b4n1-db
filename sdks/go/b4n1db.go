@@ -13,7 +13,7 @@ import (
 )
 
 // Version is the SDK version and tracks the crate version.
-const Version = "0.2.1"
+const Version = "0.2.2"
 
 // Stats mirrors the JSON emitted by `b4n1-db --json stats`.
 type Stats struct {

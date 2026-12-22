@@ -3,7 +3,7 @@
  * Resolver — de donde sale el motor cuando el paquete no lo lleva dentro.
  *
  * El paquete publicado es el SDK: el motor viaja como asset del release
- * v0.2.1 del crate, se verifica por SHA-256 contra el SHA256SUMS del MISMO tag
+ * v0.2.2 del crate, se verifica por SHA-256 contra el SHA256SUMS del MISMO tag
  * y se cachea. B4N1_DB_BIN gana siempre (puerta offline); no hay bin/
  * empotrado ni adivinar por PATH.
  */
@@ -14,7 +14,7 @@ namespace B4n1\Db;
 final class Resolver
 {
     public const CRATE = 'b4n1-db';
-    public const VERSION = '0.2.1';
+    public const VERSION = '0.2.2';
     public const BIN_ENV = 'B4N1_DB_BIN';
     public const LEGACY_ENV = 'B4N1_DB_BIN_PATH';
     public const CACHE_ENV = 'B4N1_DB_CACHE_DIR';

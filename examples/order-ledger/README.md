@@ -3,7 +3,7 @@
 Keep orders, a fulfilment queue and a tamper-evident audit trail in one local
 database. No server, no external database.
 
-The example uses the published Python SDK (`b4n1-db==0.2.1`). On first use the
+The example uses the published Python SDK (`b4n1-db==0.2.2`). On first use the
 SDK downloads the precompiled engine for the platform from the versioned GitHub
 release, checks its SHA-256 against `SHA256SUMS`, and caches it.
 
@@ -32,7 +32,7 @@ release, checks its SHA-256 against `SHA256SUMS`, and caches it.
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
-pip install b4n1-db==0.2.1
+pip install b4n1-db==0.2.2
 python order_ledger.py
 ```
 
