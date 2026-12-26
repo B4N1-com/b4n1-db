@@ -13,7 +13,7 @@ KV benchmark.
 
 ```bash
 cd order-ledger
-pip install b4n1-db==0.2.2
+pip install b4n1-db==0.2.3
 python order_ledger.py
 bash verify.sh
 ```

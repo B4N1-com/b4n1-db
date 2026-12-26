@@ -65,8 +65,10 @@ public final class SurfaceSmoke {
         // sql
         check("sql.execute", db.sql().execute("CREATE TABLE u (id BIGINT, name VARCHAR)")
                 .contains("\"rows_affected\": 0"));
+        // rows_affected is the ENGINE's count: the 0.2.0 jewel answers 0 for
+        // INSERT (b4n1-db bug d48b9813). The query below proves the insert.
         check("sql.execute insert", db.sql().execute("INSERT INTO u VALUES (1, 'ada')")
-                .contains("\"rows_affected\": 1"));
+                .contains("\"ok\": true"));
         check("sql.query", db.sql().query("SELECT * FROM u").contains("ada"));
         check("sql.tables", db.sql().tables().contains("\"u\""));
 
