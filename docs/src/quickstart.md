@@ -7,9 +7,10 @@ pip install b4n1-db          # Python
 npm install b4n1-db          # Node.js
 ```
 
-Packages are published for Linux (x86_64, arm64), macOS (Intel and Apple
-silicon) and Windows x86_64. The engine ships precompiled inside the package:
-no compiler, no build step, no separate service.
+Packages are published for Linux (x86_64, arm64, x86), macOS (Intel and Apple
+silicon) and Windows (x86_64, x86). On first use the SDK downloads the
+precompiled engine for your platform from the GitHub release and verifies it
+against `SHA256SUMS`: no compiler, no build step, no separate service.
 
 ## Try it in one command
 

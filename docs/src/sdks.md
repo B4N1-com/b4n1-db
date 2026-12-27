@@ -1,7 +1,8 @@
 # SDKs
 
 Every package is a **thin wrapper**: the operations are executed by the
-`b4n1-db` engine that ships precompiled inside the package for your platform.
+`b4n1-db` engine. On first use the SDK downloads the precompiled engine for
+your platform from the GitHub release and verifies it against `SHA256SUMS`.
 No compiler, no build step, no service to install.
 
 | Language | Install | Package |
@@ -11,12 +12,12 @@ No compiler, no build step, no service to install.
 | .NET | `dotnet add package B4n1.Db` | `B4n1.Db` |
 | Ruby | `gem install b4n1-db` | `b4n1-db` |
 | PHP | `composer require b4n1/b4n1-db` | `b4n1/b4n1-db` |
-| Go | `go get github.com/B4N1-com/b4n1-db/polyglot/go` | module `b4n1db` |
-| Java | the JAR that ships with the engine binary | `com.b4n1.db` |
+| Go | `go get github.com/B4N1-com/b4n1-db/sdks/go` | module `b4n1db` |
+| Java | Maven Central: `com.b4n1:b4n1-db:0.1.6` (0.2.3 pending there) | `com.b4n1.db` |
 
-Platforms: Linux x86_64 and arm64, macOS Intel and Apple silicon, Windows
-x86_64. If no build matches your platform the install fails rather than handing
-you a wrapper that cannot run.
+Platforms: Linux x86_64, arm64 and x86; macOS Intel and Apple silicon; Windows
+x86_64 and x86. If no build matches your platform the install fails rather than
+handing you a wrapper that cannot run.
 
 ## The surface is the same in all seven
 
