@@ -15,8 +15,8 @@
         <link rel="icon" href="favicon-de23e50b.svg">
         <link rel="shortcut icon" href="favicon-8114d1fc.png">
         <link rel="stylesheet" href="css/variables-8adf115d.css">
-        <link rel="stylesheet" href="css/general-0392ca55.css">
-        <link rel="stylesheet" href="css/chrome-fc474251.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
         <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
 
         <!-- Fonts -->
@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-7e62f57d.js";
+            window.path_to_searchindex_js = "searchindex-0c378465.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-3f25100c.js"></script>
@@ -182,7 +182,8 @@
                     <main>
                         <h1 id="sdks"><a class="header" href="#sdks">SDKs</a></h1>
 <p>Every package is a <strong>thin wrapper</strong>: the operations are executed by the
-<code>b4n1-db</code> engine that ships precompiled inside the package for your platform.
+<code>b4n1-db</code> engine. On first use the SDK downloads the precompiled engine for
+your platform from the GitHub release and verifies it against <code>SHA256SUMS</code>.
 No compiler, no build step, no service to install.</p>
 <div class="table-wrapper">
 <table>
@@ -194,36 +195,111 @@ No compiler, no build step, no service to install.</p>
 <tr><td>Node.js</td><td><code>npm install b4n1-db</code></td><td><code>b4n1-db</code></td></tr>
 <tr><td>.NET</td><td><code>dotnet add package B4n1.Db</code></td><td><code>B4n1.Db</code></td></tr>
 <tr><td>Ruby</td><td><code>gem install b4n1-db</code></td><td><code>b4n1-db</code></td></tr>
+<tr><td>PHP</td><td><code>composer require b4n1/b4n1-db</code></td><td><code>b4n1/b4n1-db</code></td></tr>
+<tr><td>Go</td><td><code>go get github.com/B4N1-com/b4n1-db/sdks/go</code></td><td>module <code>b4n1db</code></td></tr>
+<tr><td>Java</td><td>Maven Central: <code>com.b4n1:b4n1-db:0.1.6</code> (0.2.3 pending there)</td><td><code>com.b4n1.db</code></td></tr>
 </tbody>
 </table>
 </div>
-<p>Java, PHP and Go wrappers ship <strong>in the package archive</strong> (a JAR with its native
-library, a Composer package and a Go module) rather than through their central
-registries, which are tracked separately. Take them from the archive you were
-given, not from a registry that does not carry them yet.</p>
-<p>Platforms: Linux x86_64 and arm64, macOS Intel and Apple silicon, Windows
-x86_64. If no build matches your platform the install fails rather than handing
-you a wrapper that cannot run.</p>
+<p>Platforms: Linux x86_64, arm64 and x86; macOS Intel and Apple silicon; Windows
+x86_64 and x86. If no build matches your platform the install fails rather than
+handing you a wrapper that cannot run.</p>
+<h2 id="the-surface-is-the-same-in-all-seven"><a class="header" href="#the-surface-is-the-same-in-all-seven">The surface is the same in all seven</a></h2>
+<p>One contract, fifty methods, nine engines. The name differs by convention
+(<code>db.kv.put</code> in Python, <code>db.Kv.Put</code> in .NET, <code>db.KV.Put</code> in Go) and the
+behaviour never does — each method is one verb of the binary.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Engine</th><th>Methods</th></tr>
+</thead>
+<tbody>
+<tr><td><code>kv</code></td><td><code>put</code> <code>get</code> <code>delete</code> <code>scan</code> <code>put_ttl</code> <code>ttl</code> <code>purge_expired</code></td></tr>
+<tr><td><code>sql</code></td><td><code>execute</code> <code>query</code> <code>tables</code> <code>register_csv</code> <code>register_json</code> <code>register_parquet</code> <code>drop</code></td></tr>
+<tr><td><code>graph</code></td><td><code>add_node</code> <code>add_relation</code> <code>node</code> <code>search</code> <code>forget</code></td></tr>
+<tr><td><code>doc</code></td><td><code>insert</code> <code>find_one</code> <code>find</code> <code>find_by_field</code> <code>update</code> <code>delete</code></td></tr>
+<tr><td><code>queue</code></td><td><code>push</code> <code>pop</code> <code>peek</code> <code>ack</code> <code>nack</code> <code>clear</code> <code>len</code></td></tr>
+<tr><td><code>vector</code></td><td><code>insert</code> <code>search</code> <code>delete</code> <code>list</code></td></tr>
+<tr><td><code>audit</code></td><td><code>verify</code> <code>history</code> <code>latest</code> <code>time_travel</code> <code>root_hash</code></td></tr>
+<tr><td><code>migration</code></td><td><code>list</code> <code>add</code> <code>apply</code> <code>exec</code> <code>rollback</code></td></tr>
+<tr><td><code>transfer</code></td><td><code>backup</code> <code>restore</code> <code>export</code> <code>import</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Mutations return the facts of what changed (the new <code>id</code>, the rows affected),
+never a sentence to parse.</p>
 <h2 id="python"><a class="header" href="#python">Python</a></h2>
 <pre><code class="language-python">from b4n1db import DB
 
 db = DB("./data")
-db.kv_put("greeting", "hello")
-print(db.kv_get("greeting"))     # b"hello"
-print(db.stats())
+
+db.kv.put("greeting", "hello")
+print(db.kv.get("greeting"))          # {'key': 'greeting', 'value': 'hello'}
+
+db.sql.execute("CREATE TABLE users (id BIGINT, name VARCHAR)")
+db.sql.execute("INSERT INTO users VALUES (1, 'ada')")
+print(db.sql.query("SELECT name FROM users"))   # {'columns': [...], 'rows': [...]}
+
+node = db.graph.add_node("pattern", "ada")      # {'ok': True, 'id': '…'}
+db.doc.insert("notes", {"text": "first"})
+db.queue.push("jobs", "build")
+db.vector.insert("docs", [1.0, 0.0, …])          # 1536 floats
+db.audit.root_hash()
+db.migration.add(1, "init", "CREATE TABLE m (id BIGINT)")
+db.transfer.export("/tmp/dump.jsonl")
 </code></pre>
 <h2 id="nodejs"><a class="header" href="#nodejs">Node.js</a></h2>
 <pre><code class="language-javascript">const { DB } = require("b4n1-db");
 
 const db = new DB("./data");
-db.kvPut("greeting", "hello");
-console.log(db.kvGet("greeting"));
+db.kv.put("greeting", "hello");
+console.log(db.kv.get("greeting"));        // { key: 'greeting', value: 'hello' }
+db.sql.execute("CREATE TABLE u (id BIGINT)");
+db.queue.push("jobs", "build");
+db.audit.verify();
 </code></pre>
-<h2 id="what-the-wrapper-covers"><a class="header" href="#what-the-wrapper-covers">What the wrapper covers</a></h2>
-<p>The key-value surface and <code>stats</code> are wrapped directly; every other engine is
-reached through the same engine binary the package carries. The <a href="cli.html">CLI
-Reference</a> documents that surface in full, and <code>b4n1-db docs</code> prints it
-offline on the machine you are on.</p>
+<h2 id="net"><a class="header" href="#net">.NET</a></h2>
+<pre><code class="language-csharp">using B4n1.Db;
+
+var db = new Database("./data");
+db.Kv.Put("greeting", "hello");
+Console.WriteLine(db.Kv.Get("greeting"));  // JSON text, dependency-free
+db.Sql.Execute("CREATE TABLE u (id BIGINT)");
+db.Queue.Push("jobs", "build");
+</code></pre>
+<h2 id="ruby"><a class="header" href="#ruby">Ruby</a></h2>
+<pre><code class="language-ruby">require "b4n1-db"
+
+db = B4n1Db::DB.new("./data")
+db.kv.put("greeting", "hello")
+puts db.kv.get("greeting")        # {"key" =&gt; "greeting", "value" =&gt; "hello"}
+db.sql.execute("CREATE TABLE u (id BIGINT)")
+db.graph.add_node("pattern", "ada")
+</code></pre>
+<h2 id="php"><a class="header" href="#php">PHP</a></h2>
+<pre><code class="language-php">$db = new B4n1\Db\Db('./data');
+$db-&gt;kv()-&gt;put('greeting', 'hello');
+var_dump($db-&gt;kv()-&gt;get('greeting'));
+$db-&gt;sql()-&gt;execute('CREATE TABLE u (id BIGINT)');
+$db-&gt;queue()-&gt;push('jobs', 'build');
+</code></pre>
+<h2 id="go"><a class="header" href="#go">Go</a></h2>
+<pre><code class="language-go">db := b4n1db.New("./data")
+res, err := db.KV.Put("greeting", "hello")
+entry, err := db.KV.Get("greeting")
+_, err = db.SQL.Execute("CREATE TABLE u (id BIGINT)")
+</code></pre>
+<h2 id="java"><a class="header" href="#java">Java</a></h2>
+<pre><code class="language-java">B4n1Db db = new B4n1Db("./data");
+db.kv().put("greeting", "hello");
+System.out.println(db.kv().get("greeting"));
+db.sql().execute("CREATE TABLE u (id BIGINT)");
+</code></pre>
+<h2 id="what-lives-where"><a class="header" href="#what-lives-where">What lives where</a></h2>
+<p>The wrappers carry no logic: no SQL parser, no queue bookkeeping, no storage
+format. A fix in the engine reaches all seven packages at once, and the suite
+fails when any wrapper drifts from the contract. <code>b4n1-db docs</code> prints the full
+CLI reference offline on the machine you are on.</p>
 <h2 id="license"><a class="header" href="#license">License</a></h2>
 <p>Packages are distributed under the Business Source License 1.1, and the engine
 binary inside them carries its EULA. See <a href="license.html">License</a>.</p>
@@ -276,7 +352,7 @@ binary inside them carries its EULA. See <a href="license.html">License</a>.</p>
 
         <script src="clipboard-1626706a.min.js"></script>
         <script src="highlight-abc7f01d.js"></script>
-        <script src="book-c22b7243.js"></script>
+        <script src="book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
 

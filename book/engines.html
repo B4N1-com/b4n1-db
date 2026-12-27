@@ -15,8 +15,8 @@
         <link rel="icon" href="favicon-de23e50b.svg">
         <link rel="shortcut icon" href="favicon-8114d1fc.png">
         <link rel="stylesheet" href="css/variables-8adf115d.css">
-        <link rel="stylesheet" href="css/general-0392ca55.css">
-        <link rel="stylesheet" href="css/chrome-fc474251.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
         <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
 
         <!-- Fonts -->
@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-7e62f57d.js";
+            window.path_to_searchindex_js = "searchindex-0c378465.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-3f25100c.js"></script>
@@ -181,8 +181,13 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="the-eight-engines"><a class="header" href="#the-eight-engines">The Eight Engines</a></h1>
-<p>One store, eight surfaces, all reachable from the same handle and the same
-command.</p>
+<p>One store, eight storage engines, all reachable from the same handle and the
+same command. A ninth group, <strong>transfer</strong>, moves the whole directory in and out
+and is covered at the end of this chapter.</p>
+<p>Every engine is one group in every SDK: <code>db.kv</code>, <code>db.sql</code>, <code>db.graph</code>,
+<code>db.doc</code>, <code>db.queue</code>, <code>db.vector</code>, <code>db.audit</code>, <code>db.migration</code>, <code>db.transfer</code>.
+The <a href="sdks.html">SDKs</a> chapter lists the fifty methods with their names per
+language.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -209,8 +214,9 @@ b4n1-db kv ttl session
 b4n1-db kv scan user:
 b4n1-db kv purge-expired
 </code></pre>
-<p>From Python: <code>db.kv_put("k", "v")</code> and <code>db.kv_get("k")</code>. A value that is not
-valid UTF-8 comes back base64-encoded.</p>
+<p>From Python: <code>db.kv.put("k", "v")</code> and <code>db.kv.get("k")</code> (<code>db.kv_put</code> /
+<code>db.kv_get</code> remain as aliases). A value that is not valid UTF-8 comes back
+base64-encoded.</p>
 <h2 id="sql"><a class="header" href="#sql">SQL</a></h2>
 <p>An analytical engine on top of the same store. Tables are persisted, so they
 survive a reopen. Statements pass through an injection guard, and a <code>SELECT</code> is
@@ -245,9 +251,14 @@ b4n1-db queue len jobs
 <h2 id="vectors"><a class="header" href="#vectors">Vectors</a></h2>
 <p>Cosine similarity with metadata filtering. Vectors are JSON arrays of numbers; a
 filter is a JSON object of required pairs.</p>
-<pre><code class="language-bash">b4n1-db vec insert docs '[0.1, 0.2, 0.3]' '{"lang":"en"}'
-b4n1-db vec search docs '[0.1, 0.2, 0.3]' 5 '{"lang":"en"}'
-b4n1-db vec delete docs &lt;id&gt;
+<p>The index has <strong>one dimension per database, 1536 by default</strong>. A vector of any
+other length is refused (<code>Vector dimension mismatch</code>) instead of being padded,
+so the command is the same for every record:</p>
+<pre><code class="language-bash"># a 1536-float array, abridged here
+b4n1-db vector insert docs '[0.1, 0.2, …, 0.0]' '{"lang":"en"}'
+b4n1-db vector search docs '[0.1, 0.2, …, 0.0]' 5 '{"lang":"en"}'
+b4n1-db vector list docs
+b4n1-db vector delete docs &lt;id&gt;
 </code></pre>
 <h2 id="audit"><a class="header" href="#audit">Audit</a></h2>
 <p>Every write appends a node to a Merkle DAG. <code>verify</code> recomputes each hash and
@@ -264,6 +275,9 @@ b4n1-db audit root-hash
 <strong>without</strong> running DDL; <code>exec</code> runs them for real and rolls the whole batch
 back on failure. The separation exists so a deploy can record intent and a
 separate step can act on it.</p>
+<p>The registry lives on disk, so <code>add</code> in one invocation is visible to <code>exec</code> in
+the next; re-registering a version is refused rather than silently replacing an
+applied step’s <code>up_sql</code>.</p>
 <pre><code class="language-bash">b4n1-db migration add 1 create-users "CREATE TABLE users (id INTEGER PRIMARY KEY)"
 b4n1-db migration apply
 b4n1-db migration exec
@@ -328,7 +342,7 @@ write them as one atomic batch instead of a sequence of separate puts.</p>
 
         <script src="clipboard-1626706a.min.js"></script>
         <script src="highlight-abc7f01d.js"></script>
-        <script src="book-c22b7243.js"></script>
+        <script src="book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
 
