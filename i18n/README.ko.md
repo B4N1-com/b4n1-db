@@ -1,6 +1,14 @@
-# b4n1-db
+<div align="center">
 
-[![License](https://img.shields.io/badge/license-BUSL--1.1-blue.svg)](LICENSE)
+<img src="../b4n1db_presentation.png" alt="B4N1 DB — Sovereign Data Future" width="100%">
+
+# 🗄️ b4n1-db
+
+[English](../README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Português (BR)](README.pt-BR.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [हिन्दी](README.hi.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [中文](README.zh-CN.md)
+
+**주권 내장 데이터 계층. 핸들 1개, 엔진 8개 — Python, Node.js, Ruby, PHP, Java, .NET 그리고 Go.** KV, SQL, 그래프, 문서, 대기열, 벡터 및 Merkle-DAG 감사 로그가 종속성이 없는 하나의 로컬 코어에 있습니다. 데몬도 없고, 네트워크도 없고, 외부 데이터베이스도 없습니다.
+
+[![License](https://img.shields.io/badge/license-BUSL--1.1-blue.svg)](../LICENSE)
 [![PyPI](https://img.shields.io/pypi/v/b4n1-db.svg)](https://pypi.org/project/b4n1-db/)
 [![PyPI downloads](https://img.shields.io/pypi/dm/b4n1-db.svg)](https://pypi.org/project/b4n1-db/)
 [![Pepy downloads](https://img.shields.io/pepy/dt/b4n1-db.svg)](https://pepy.tech/project/b4n1-db)
@@ -12,50 +20,49 @@
 [![Packagist](https://img.shields.io/packagist/v/b4n1/b4n1-db.svg)](https://packagist.org/packages/b4n1/b4n1-db)
 [![Go Reference](https://pkg.go.dev/badge/github.com/B4N1-com/b4n1-db/sdks/go.svg)](https://pkg.go.dev/github.com/B4N1-com/b4n1-db/sdks/go)
 
+> **📖 전체 매뉴얼 — [b4n1-com.github.io/b4n1-db](https://b4n1-com.github.io/b4n1-db/)**
 
-**B4N1 생태계를 위한 소버린 임베디드 데이터 계층.** 단일 핸들(`SovereignDB`)로
-8개의 로컬 스토리지 엔진을 다룹니다. 클라이언트/서버 데이터베이스도, 네트워크
-엔진도, 데몬도, 외부 의존성도 없습니다.
+</div>
 
-> **상태: 라이브러리 + 독립 실행 바이너리.** 네이티브 라이브러리와 독립 실행형
-> `b4n1-db` CLI(KV, SQL, 그래프, 문서, 큐, 벡터, 감사, 마이그레이션, 전송, 그리고
-> 오프라인 `demo`와 `docs`)를 제공합니다. MCP 서버 없음. 게시된 SDK: PyPI, npm,
-> NuGet, RubyGems, Packagist, Go modules (`sdks/` 참조).
+> **상태: 라이브러리 + 독립 실행형 바이너리.** 기본 라이브러리와 독립 실행형 제공
+> `b4n1-db` CLI (KV, SQL, 그래프, 문서, 대기열, 벡터, 감사, 마이그레이션,
+> 전송, 플러스 오프라인 `demo` 그리고 `docs`). 아니요 MCP 섬기는 사람.
 
-**언어:** [العربية](README.ar.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [हिन्दी](README.hi.md) · [Italiano](README.it.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Português (BR)](README.pt-BR.md) · [Русский](README.ru.md) · [中文](README.zh-CN.md)
+**언어:** [العربية](README.ar.md) · [독일어](README.de.md) · [스페인어](README.es.md) · [프랑스](README.fr.md) · [힌디어](README.hi.md) · [이탈리아노](README.it.md) · [일본어](README.ja.md) · [한국어](README.ko.md) · [포르투갈어(BR)](README.pt-BR.md) · [Русский](README.ru.md) · [중국어](README.zh-CN.md)
 
 ---
 
 ## 목차
 
-- [개요](#개요)
-- [설치](#설치)
-- [빠른 시작](#빠른-시작)
-- [하위 시스템](#하위-시스템)
-- [SDK](#sdk)
-- [라이선스](#라이선스)
+- [What it is](#what-it-is)
+- [Install](#install)
+- [Quick start](#quick-start)
+- [Subsystems](#subsystems)
+- [SDKs](#sdks)
+- [License](#license)
 
 ---
 
-## 개요
+## 그것은 무엇입니까
 
-`b4n1-db`는 임베디드 멀티 엔진 데이터 계층입니다. 디렉터리를 열면 8개의 스토리지
-엔진을 노출하는 단일 핸들을 얻습니다. 모두 로컬이고 결정적이며 감사 가능합니다.
+`b4n1-db` 내장된 다중 엔진 데이터 계층입니다. 당신은 디렉토리를 열고 얻을
+모두 로컬이고 모두 결정적이며 8개의 스토리지 엔진을 노출하는 단일 핸들
+모두 감사 가능:
 
 | 엔진 | 기능 |
-|------|------|
-| KV | TTL이 있는 키/값, 원자 카운터, CAS |
-| SQL | 컬럼 기반 스토리지 위의 분석 SQL |
-| Graph | 하이브리드 검색을 갖춘 지식 그래프 |
-| Doc | 필드 쿼리를 지원하는 문서 컬렉션 |
-| Queue | ack/nack이 있는 FIFO 큐 |
-| Vector | 코사인 유사도 벡터 인덱스 |
-| Audit | 시간 여행이 가능한 Merkle-DAG 감사 로그 |
-| Migration | 스키마 마이그레이션 레지스트리 |
+|--------|-------------|
+| KV | TTL, 원자 카운터, CAS를 포함한 키/값 |
+| SQL | 분석적 SQL 컬럼형 스토리지 이상 |
+| 그래프 | 하이브리드 검색을 사용한 지식 그래프 |
+| 의사 | 필드 쿼리가 포함된 문서 컬렉션 |
+| 대기줄 | 확인/확인이 포함된 FIFO 대기열 |
+| 벡터 | 코사인 유사성 벡터 인덱스 |
+| 심사 | 시간 여행이 포함된 Merkle-DAG 감사 로그 |
+| 이주 | 스키마 마이그레이션 레지스트리 |
 
-데몬 없음. 네트워크 없음. 외부 데이터베이스 없음.
+데몬이 없습니다. 네트워크가 없습니다. 외부 데이터베이스가 없습니다. 경로를 열어서 사용하면 됩니다.
 
-## 설치
+## 설치하다
 
 ### Python
 ```bash
@@ -87,52 +94,76 @@ composer require b4n1/b4n1-db
 go get github.com/B4N1-com/b4n1-db/sdks/go
 ```
 
+### 바이너리(CLI)
+[릴리스 페이지에서 다운로드](https://github.com/B4N1-com/b4n1-db/releases)
+또는 소스에서 빌드하세요.
+
 ## 빠른 시작
 
 ```bash
+# Open a database and put a value
 b4n1-db kv put mydb greeting "hello"
+
+# Read it back
 b4n1-db kv get mydb greeting
+
+# Run SQL
 b4n1-db sql query mydb "SELECT * FROM users WHERE age > 25"
+
+# Offline demo (no network needed)
 b4n1-db demo
+
+# Built-in documentation
 b4n1-db docs
+
+# License text
 b4n1-db --licenses
 ```
 
 ## 하위 시스템
 
-| 명령 | 설명 |
-|------|------|
-| `kv` | 키/값 저장소: put, get, delete, scan, TTL |
-| `sql` | 분석 SQL 엔진 |
+각 하위 시스템은 다음의 하위 명령입니다. `b4n1-db` 바이너리:
+
+| 동사 | 설명 |
+|------|-------------|
+| `kv` | 키/값 저장소: 넣기, 가져오기, 삭제, 스캔, TTL |
+| `sql` | 분석적 SQL 엔진 |
 | `graph` | 지식 그래프와 하이브리드 검색 |
 | `doc` | 문서 컬렉션 |
-| `queue` | ack/nack이 있는 FIFO 큐 |
-| `vector` | 코사인 유사도 벡터 인덱스 |
+| `queue` | 확인/확인이 포함된 FIFO 대기열 |
+| `vector` | 코사인 유사성을 갖는 벡터 인덱스 |
 | `audit` | Merkle-DAG 감사 로그 |
 | `migration` | 스키마 마이그레이션 레지스트리 |
-| `transfer` | 백업, 복원, JSON 전송 |
-| `demo` | 원클릭 오프라인 데모 |
+| `transfer` | 백업, 복원 및 JSON 옮기다 |
+| `stats` | 데이터베이스 통계 |
+| `demo` | 오프라인 원클릭 데모 |
 | `docs` | 내장 문서 |
 
 ## SDK
 
-`sdks/` 디렉터리에는 7개 언어용 얇은 래퍼가 있습니다. 각 SDK는 네이티브
-바이너리를 내장하고 다음 순서로 해석합니다: `B4N1_DB_BIN` → 내장 `bin/` → `PATH`.
+그만큼 `sdks/` 디렉토리에는 7개 언어에 대한 얇은 래퍼가 포함되어 있습니다. 각 SDK 해결하다
+엔진은 이 순서대로:
 
-| SDK | 디렉터리 | 패키지 |
-|-----|----------|--------|
+1. `B4N1_DB_BIN` env var(명시적 재정의)
+2. 캐시된 바이너리 또는 다음에서 다운로드하세요. GitHub 최초 사용 시 출시(검증됨
+   ~에 맞서 `SHA256SUMS`)
+3. `PATH` (시스템 전체 설치)
+
+| SDK | 예배 규칙서 | 패키지 |
+|-----|-----------|---------|
 | Python | `sdks/python/` | PyPI: `b4n1-db` |
 | Node.js | `sdks/node/` | npm: `b4n1-db` |
 | .NET | `sdks/cs/` | NuGet: `B4n1.Db` |
 | Ruby | `sdks/ruby/` | RubyGems: `b4n1-db` |
 | PHP | `sdks/php/` | Packagist: `b4n1/b4n1-db` |
-| Go | `sdks/go/` | Go modules |
-| Java | `sdks/java/` | (Maven 보류) |
+| Go | `sdks/go/` | Go 모듈 |
+| Java | `sdks/java/` | Maven 본부: `com.b4n1:b4n1-db:0.1.6` (0.2.3이 보류 중입니다) |
 
-## 라이선스
+## 특허
 
-Business Source License 1.1 (BUSL-1.1). [LICENSE](../LICENSE) 및 [EULA.txt](../EULA.txt) 참조.
+비즈니스 소스 라이선스 1.1(BUSL-1.1). [라이센스](../LICENSE) 그리고 [EULA.txt](../EULA.txt).
 
 ---
 
-*[B4N1 생태계](https://b4n1.com)의 일부.*
+*[의 일부B4N1 생태계](https://b4n1.com).*
+

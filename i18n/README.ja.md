@@ -1,6 +1,14 @@
-# b4n1-db
+<div align="center">
 
-[![License](https://img.shields.io/badge/license-BUSL--1.1-blue.svg)](LICENSE)
+<img src="../b4n1db_presentation.png" alt="B4N1 DB — Sovereign Data Future" width="100%">
+
+# 🗄️ b4n1-db
+
+[English](../README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Português (BR)](README.pt-BR.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [हिन्दी](README.hi.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [中文](README.zh-CN.md)
+
+**ソブリン埋め込みデータ層。 1 つのハンドル、8 つのエンジン — Python、 Node.js、 Ruby、 PHP、 Java、 .NET そして Go.** KV、 SQL、グラフ、ドキュメント、キュー、ベクトル、および Merkle-DAG 監査ログを、依存関係のない 1 つのローカル コアに保存します。デーモンもネットワークも外部データベースもありません。
+
+[![License](https://img.shields.io/badge/license-BUSL--1.1-blue.svg)](../LICENSE)
 [![PyPI](https://img.shields.io/pypi/v/b4n1-db.svg)](https://pypi.org/project/b4n1-db/)
 [![PyPI downloads](https://img.shields.io/pypi/dm/b4n1-db.svg)](https://pypi.org/project/b4n1-db/)
 [![Pepy downloads](https://img.shields.io/pepy/dt/b4n1-db.svg)](https://pepy.tech/project/b4n1-db)
@@ -12,50 +20,47 @@
 [![Packagist](https://img.shields.io/packagist/v/b4n1/b4n1-db.svg)](https://packagist.org/packages/b4n1/b4n1-db)
 [![Go Reference](https://pkg.go.dev/badge/github.com/B4N1-com/b4n1-db/sdks/go.svg)](https://pkg.go.dev/github.com/B4N1-com/b4n1-db/sdks/go)
 
+> **📖 完全なマニュアル — [b4n1-com.github.io/b4n1-db](https://b4n1-com.github.io/b4n1-db/)**
 
-**B4N1 エコシステム向けのソブリン組込みデータ層。** 単一のハンドル
-（`SovereignDB`）で 8 つのローカルストレージエンジンを操作できます。クライアント/
-サーバー型データベース、ネットワークエンジン、デーモン、外部依存は一切ありません。
+</div>
 
-> **ステータス：ライブラリ + スタンドアロンバイナリ。** ネイティブライブラリと
-> スタンドアロン CLI `b4n1-db`（KV、SQL、グラフ、ドキュメント、キュー、ベクトル、
-> 監査、マイグレーション、転送、さらにオフラインの `demo` と `docs`）を提供します。
-> MCP サーバーはありません。公開 SDK：PyPI、npm、NuGet、RubyGems、Packagist、
-> Go modules（`sdks/` を参照）。
+> **ステータス: ライブラリ + スタンドアロン バイナリ。** ネイティブ ライブラリとスタンドアロンを出荷します。
+> `b4n1-db` CLI (KV、 SQL、グラフ、ドキュメント、キュー、ベクトル、監査、移行、
+> 転送、さらにオフライン `demo` そして `docs`）。いいえ MCP サーバ。
 
-**言語：** [العربية](README.ar.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [हिन्दी](README.hi.md) · [Italiano](README.it.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Português (BR)](README.pt-BR.md) · [Русский](README.ru.md) · [中文](README.zh-CN.md)
+**言語:** [العربية](README.ar.md) · [ドイツ語]](README.de.md) · [スペイン語](README.es.md) ・【フランセ】](README.fr.md) · [हिन्दी]](README.hi.md) ・【イタリア語】](README.it.md) · [日本語](README.ja.md) · [한국어]](README.ko.md) · [ポルトガル語 (BR)](README.pt-BR.md) · [Русский]](README.ru.md) · [中文](README.zh-CN.md)
 
 ---
 
 ## 目次
 
-- [概要](#概要)
-- [インストール](#インストール)
-- [クイックスタート](#クイックスタート)
-- [サブシステム](#サブシステム)
-- [SDK](#sdk)
-- [ライセンス](#ライセンス)
+- [What it is](#what-it-is)
+- [Install](#install)
+- [Quick start](#quick-start)
+- [Subsystems](#subsystems)
+- [SDKs](#sdks)
+- [License](#license)
 
 ---
 
-## 概要
+## それは何ですか
 
-`b4n1-db` は組込み型のマルチエンジンデータ層です。ディレクトリを開くと、8 つの
-ストレージエンジンを公開する単一のハンドルが得られます。すべてローカルで決定的、
-そして監査可能です。
+`b4n1-db` 埋め込まれたマルチエンジン データ レイヤーです。ディレクトリを開いて取得すると、
+8 つのストレージ エンジンを公開する 1 つのハンドル (すべてローカル、すべて決定論的)
+すべて監査可能:
 
-| エンジン | 機能 |
-|----------|------|
-| KV | TTL 付きキー/バリュー、アトミックカウンタ、CAS |
-| SQL | 列指向ストレージ上の分析用 SQL |
-| Graph | ハイブリッド検索付きナレッジグラフ |
-| Doc | フィールドクエリ付きドキュメントコレクション |
-| Queue | ack/nack 付き FIFO キュー |
-| Vector | コサイン類似度のベクトルインデックス |
-| Audit | タイムトラベル付き Merkle-DAG 監査ログ |
-| Migration | スキーママイグレーション登録簿 |
+| エンジン | 何をするのか |
+|--------|-------------|
+| KV | TTL、アトミックカウンター、CASを使用したキー/値 |
+| SQL | 分析的 SQL 円柱型ストレージを超えて |
+| グラフ | ハイブリッド検索を備えたナレッジ グラフ |
+| ドクター | フィールドクエリを含むドキュメントコレクション |
+| 列 | ACK/NACK を使用した FIFO キュー |
+| ベクター | コサイン類似度ベクトルインデックス |
+| 監査 | タイムトラベルを含む Merkle-DAG 監査ログ |
+| 移行 | スキーマ移行レジストリ |
 
-デーモンなし。ネットワークなし。外部データベースなし。
+デーモンはありません。ネットワークがありません。外部データベースはありません。パスを開いて使用するだけです。
 
 ## インストール
 
@@ -89,52 +94,76 @@ composer require b4n1/b4n1-db
 go get github.com/B4N1-com/b4n1-db/sdks/go
 ```
 
+### バイナリ (CLI)
+ダウンロードは【リリースページ】から](https://github.com/B4N1-com/b4n1-db/releases)
+またはソースからビルドします。
+
 ## クイックスタート
 
 ```bash
+# Open a database and put a value
 b4n1-db kv put mydb greeting "hello"
+
+# Read it back
 b4n1-db kv get mydb greeting
+
+# Run SQL
 b4n1-db sql query mydb "SELECT * FROM users WHERE age > 25"
+
+# Offline demo (no network needed)
 b4n1-db demo
+
+# Built-in documentation
 b4n1-db docs
+
+# License text
 b4n1-db --licenses
 ```
 
 ## サブシステム
 
-| コマンド | 説明 |
-|----------|------|
-| `kv` | キー/バリュー：put、get、delete、scan、TTL |
-| `sql` | 分析用 SQL エンジン |
+各サブシステムは、 `b4n1-db` バイナリ：
+
+| 動詞 | 説明 |
+|------|-------------|
+| `kv` | キー/値ストア: put、get、delete、scan、TTL |
+| `sql` | 分析的 SQL エンジン |
 | `graph` | ナレッジグラフとハイブリッド検索 |
-| `doc` | ドキュメントコレクション |
-| `queue` | ack/nack 付き FIFO キュー |
-| `vector` | コサイン類似度のベクトルインデックス |
+| `doc` | 文書コレクション |
+| `queue` | ACK/NACK を使用した FIFO キュー |
+| `vector` | コサイン類似度を持つベクトルインデックス |
 | `audit` | Merkle-DAG 監査ログ |
-| `migration` | スキーママイグレーション登録簿 |
-| `transfer` | バックアップ、リストア、JSON 転送 |
-| `demo` | ワンクリックのオフラインデモ |
-| `docs` | 組込みドキュメント |
+| `migration` | スキーマ移行レジストリ |
+| `transfer` | バックアップ、復元、 JSON 移行 |
+| `stats` | データベース統計 |
+| `demo` | オフライン 1 クリック デモンストレーション |
+| `docs` | 内蔵ドキュメント |
 
 ## SDK
 
-`sdks/` ディレクトリには 7 言語の薄いラッパーがあります。各 SDK はネイティブ
-バイナリを同梱し、次の順序で解決します：`B4N1_DB_BIN` → 同梱 `bin/` → `PATH`。
+の `sdks/` ディレクトリには 7 つの言語の薄いラッパーが含まれています。それぞれ SDK 解決する
+エンジンは次の順序で取り付けられます。
+
+1. `B4N1_DB_BIN` env var (明示的なオーバーライド)
+2. キャッシュされたバイナリ、またはからダウンロード GitHub 最初の使用時にリリース (検証済み)
+   に対して `SHA256SUMS`)
+3. `PATH` (システム全体のインストール)
 
 | SDK | ディレクトリ | パッケージ |
-|-----|-------------|-----------|
-| Python | `sdks/python/` | PyPI：`b4n1-db` |
-| Node.js | `sdks/node/` | npm：`b4n1-db` |
-| .NET | `sdks/cs/` | NuGet：`B4n1.Db` |
-| Ruby | `sdks/ruby/` | RubyGems：`b4n1-db` |
-| PHP | `sdks/php/` | Packagist：`b4n1/b4n1-db` |
-| Go | `sdks/go/` | Go modules |
-| Java | `sdks/java/` | （Maven 保留中） |
+|-----|-----------|---------|
+| Python | `sdks/python/` | PyPI: `b4n1-db` |
+| Node.js | `sdks/node/` | npm: `b4n1-db` |
+| .NET | `sdks/cs/` | NuGet: `B4n1.Db` |
+| Ruby | `sdks/ruby/` | RubyGems: `b4n1-db` |
+| PHP | `sdks/php/` | Packagist: `b4n1/b4n1-db` |
+| Go | `sdks/go/` | Go モジュール |
+| Java | `sdks/java/` | Maven 中央: `com.b4n1:b4n1-db:0.1.6` (0.2.3は保留中です) |
 
 ## ライセンス
 
-Business Source License 1.1（BUSL-1.1）。[LICENSE](../LICENSE) と [EULA.txt](../EULA.txt) を参照。
+ビジネス ソース ライセンス 1.1 (BUSL-1.1）。 「ライセンス」を参照してください。](../LICENSE) そして [EULA。TXT](../EULA.txt)。
 
 ---
 
-*[B4N1 エコシステム](https://b4n1.com) の一部。*
+※一部【B4N1 生態系](https://b4n1.com).*
+

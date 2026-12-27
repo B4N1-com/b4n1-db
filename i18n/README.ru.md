@@ -1,6 +1,14 @@
-# b4n1-db
+<div align="center">
 
-[![License](https://img.shields.io/badge/license-BUSL--1.1-blue.svg)](LICENSE)
+<img src="../b4n1db_presentation.png" alt="B4N1 DB — Sovereign Data Future" width="100%">
+
+# 🗄️ b4n1-db
+
+[English](../README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Português (BR)](README.pt-BR.md) · [Русский](README.ru.md) · [العربية](README.ar.md) · [हिन्दी](README.hi.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [中文](README.zh-CN.md)
+
+**Суверенный уровень встроенных данных. Одна ручка, восемь двигателей — Python, Node.js, Ruby, PHP, Java, .NET и Go.** КВ, SQL, график, документы, очереди, векторы и журнал аудита Merkle-DAG в одном локальном ядре без зависимостей. Ни демона, ни сети, ни внешней базы данных.
+
+[![License](https://img.shields.io/badge/license-BUSL--1.1-blue.svg)](../LICENSE)
 [![PyPI](https://img.shields.io/pypi/v/b4n1-db.svg)](https://pypi.org/project/b4n1-db/)
 [![PyPI downloads](https://img.shields.io/pypi/dm/b4n1-db.svg)](https://pypi.org/project/b4n1-db/)
 [![Pepy downloads](https://img.shields.io/pepy/dt/b4n1-db.svg)](https://pepy.tech/project/b4n1-db)
@@ -12,51 +20,49 @@
 [![Packagist](https://img.shields.io/packagist/v/b4n1/b4n1-db.svg)](https://packagist.org/packages/b4n1/b4n1-db)
 [![Go Reference](https://pkg.go.dev/badge/github.com/B4N1-com/b4n1-db/sdks/go.svg)](https://pkg.go.dev/github.com/B4N1-com/b4n1-db/sdks/go)
 
+> **📖 Полное руководство — [b4n1-com.github.io/b4n1-db](https://b4n1-com.github.io/b4n1-db/)**
 
-**Суверенный встроенный уровень данных для экосистемы B4N1.** Один дескриптор
-(`SovereignDB`) над восемью локальными движками хранения — без клиент-серверной
-базы, без сетевого движка, без демона, без внешних зависимостей.
+</div>
 
-> **Статус: библиотека + автономный бинарник.** Поставляет нативную библиотеку И
-> автономный CLI `b4n1-db` (KV, SQL, графы, документы, очереди, векторы, аудит,
-> миграции, передача, плюс офлайн-`demo` и `docs`). Без MCP-сервера. Опубликованные
-> SDK: PyPI, npm, NuGet, RubyGems, Packagist и Go modules (см. `sdks/`).
+> **Статус: библиотека + автономный двоичный файл.** Поставляется собственная библиотека И автономный
+> `b4n1-db` CLI (КВ, SQL, график, документы, очереди, векторы, аудит, миграции,
+>перенос плюс офлайн `demo` и `docs`). Нет MCP сервер.
 
-**Языки:** [العربية](README.ar.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [हिन्दी](README.hi.md) · [Italiano](README.it.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Português (BR)](README.pt-BR.md) · [Русский](README.ru.md) · [中文](README.zh-CN.md)
+**Языки:** [العربية](README.ar.md) · [Немецкий](README.de.md) · [Испанский](README.es.md) · [Французский](README.fr.md) · [हिन्दी](README.hi.md) · [итальянский](README.it.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Португальский (BR)](README.pt-BR.md) · [Русский](README.ru.md) · [中文](README.zh-CN.md)
 
 ---
 
-## Содержание
+## Оглавление
 
-- [Что это](#что-это)
-- [Установка](#установка)
-- [Быстрый старт](#быстрый-старт)
-- [Подсистемы](#подсистемы)
-- [SDK](#sdk)
-- [Лицензия](#лицензия)
+- [What it is](#what-it-is)
+- [Install](#install)
+- [Quick start](#quick-start)
+- [Subsystems](#subsystems)
+- [SDKs](#sdks)
+- [License](#license)
 
 ---
 
-## Что это
+## Что это такое
 
-`b4n1-db` — встроенный много-движковый уровень данных. Вы открываете каталог и
-получаете один дескриптор, дающий доступ к восьми движкам хранения, все локальные,
-детерминированные и поддающиеся аудиту.
+`b4n1-db` представляет собой встроенный многоядерный уровень данных. Вы открываете каталог и получаете
+один дескриптор, который предоставляет восемь механизмов хранения, все локальные, все детерминированные,
+все проверяемые:
 
-| Движок | Назначение |
-|--------|-----------|
-| KV | Ключ/значение с TTL, атомарные счётчики, CAS |
-| SQL | Аналитический SQL по колоночному хранилищу |
-| Graph | Граф знаний с гибридным поиском |
-| Doc | Коллекции документов с запросами по полям |
-| Queue | Очереди FIFO с ack/nack |
-| Vector | Векторный индекс с косинусной близостью |
-| Audit | Журнал аудита Merkle-DAG с путешествием во времени |
-| Migration | Реестр миграций схемы |
+| Двигатель | Что он делает |
+|--------|-------------|
+| КВ | Ключ/значение с TTL, атомарными счетчиками, CAS |
+| SQL | Аналитический SQL над столбчатым хранилищем |
+| График | График знаний с гибридным поиском |
+| Док | Коллекции документов с запросами к полям |
+| Очередь | Очереди FIFO с подтверждением/нетом |
+| Вектор | Индекс вектора косинус-подобия |
+| Аудит | Журнал аудита Merkle-DAG с путешествиями во времени |
+| Миграция | Реестр миграции схемы |
 
-Без демона. Без сети. Без внешней базы.
+Никакого демона. Нет сети. Нет внешней базы данных. Просто откройте путь и используйте его.
 
-## Установка
+## Установить
 
 ### Python
 ```bash
@@ -88,53 +94,76 @@ composer require b4n1/b4n1-db
 go get github.com/B4N1-com/b4n1-db/sdks/go
 ```
 
+### Двоичный (CLI)
+Загрузите со страницы [релизы]](https://github.com/B4N1-com/b4n1-db/releases)
+или собрать из исходников.
+
 ## Быстрый старт
 
 ```bash
+# Open a database and put a value
 b4n1-db kv put mydb greeting "hello"
+
+# Read it back
 b4n1-db kv get mydb greeting
+
+# Run SQL
 b4n1-db sql query mydb "SELECT * FROM users WHERE age > 25"
+
+# Offline demo (no network needed)
 b4n1-db demo
+
+# Built-in documentation
 b4n1-db docs
+
+# License text
 b4n1-db --licenses
 ```
 
 ## Подсистемы
 
-| Команда | Описание |
-|---------|----------|
-| `kv` | Ключ/значение: put, get, delete, scan, TTL |
-| `sql` | Аналитический движок SQL |
+Каждая подсистема является подкомандой `b4n1-db` двоичный:
+
+| Глагол | Описание |
+|------|-------------|
+| `kv` | Хранилище ключей/значений: размещение, получение, удаление, сканирование, TTL |
+| `sql` | Аналитический SQL двигатель |
 | `graph` | Граф знаний и гибридный поиск |
 | `doc` | Коллекции документов |
-| `queue` | Очереди FIFO с ack/nack |
-| `vector` | Векторный индекс с косинусной близостью |
+| `queue` | Очереди FIFO с подтверждением/нетом |
+| `vector` | Векторный индекс с косинусоидальным подобием |
 | `audit` | Журнал аудита Merkle-DAG |
-| `migration` | Реестр миграций схемы |
-| `transfer` | Резервное копирование, восстановление и JSON-передача |
-| `demo` | Офлайн-демонстрация в один клик |
+| `migration` | Реестр миграции схемы |
+| `transfer` | Резервное копирование, восстановление и JSON передача |
+| `stats` | Статистика базы данных |
+| `demo` | Офлайн-демонстрация в 1 клик |
 | `docs` | Встроенная документация |
 
 ## SDK
 
-Каталог `sdks/` содержит тонкие обёртки для 7 языков. Каждый SDK встраивает
-нативный бинарник и находит его в таком порядке: `B4N1_DB_BIN` → встроенный
-`bin/` → `PATH`.
+ `sdks/` Каталог содержит тонкие обертки для 7 языков. Каждый SDK решает
+двигатель в таком порядке:
 
-| SDK | Каталог | Пакет |
-|-----|---------|-------|
+1. `B4N1_DB_BIN` env var (явное переопределение)
+2. Кэшированный двоичный файл или загрузка с  GitHub выпуск при первом использовании (проверено
+   против `SHA256SUMS`)
+3. `PATH` (общесистемная установка)
+
+| SDK | Каталог | Упаковка |
+|-----|-----------|---------|
 | Python | `sdks/python/` | PyPI: `b4n1-db` |
 | Node.js | `sdks/node/` | npm: `b4n1-db` |
 | .NET | `sdks/cs/` | NuGet: `B4n1.Db` |
 | Ruby | `sdks/ruby/` | RubyGems: `b4n1-db` |
 | PHP | `sdks/php/` | Packagist: `b4n1/b4n1-db` |
-| Go | `sdks/go/` | Go modules |
-| Java | `sdks/java/` | (Maven ожидается) |
+| Go | `sdks/go/` | Go модули |
+| Java | `sdks/java/` | Maven Центральный: `com.b4n1:b4n1-db:0.1.6` (там ожидается версия 0.2.3) |
 
 ## Лицензия
 
-Business Source License 1.1 (BUSL-1.1). См. [LICENSE](../LICENSE) и [EULA.txt](../EULA.txt).
+Лицензия на бизнес-источник 1.1 (BUSL-1.1). См. [ЛИЦЕНЗИЯ](../LICENSE) и [EULA.текст](../EULA.txt).
 
 ---
 
-*Часть [экосистемы B4N1](https://b4n1.com).*
+*Часть [B4N1 экосистема](https://b4n1.com).*
+
