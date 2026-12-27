@@ -141,11 +141,12 @@ Each subsystem is a subcommand of the `b4n1-db` binary:
 
 ## SDKs
 
-The `sdks/` directory contains thin wrappers for 7 languages. Each SDK embeds
-the native binary and resolves it in this order:
+The `sdks/` directory contains thin wrappers for 7 languages. Each SDK resolves
+the engine in this order:
 
 1. `B4N1_DB_BIN` env var (explicit override)
-2. Embedded binary in `bin/` (shipped with the package)
+2. Cached binary, or download from the GitHub release on first use (verified
+   against `SHA256SUMS`)
 3. `PATH` (system-wide install)
 
 | SDK | Directory | Package |
@@ -156,7 +157,7 @@ the native binary and resolves it in this order:
 | Ruby | `sdks/ruby/` | RubyGems: `b4n1-db` |
 | PHP | `sdks/php/` | Packagist: `b4n1/b4n1-db` |
 | Go | `sdks/go/` | Go modules |
-| Java | `sdks/java/` | (Maven pending) |
+| Java | `sdks/java/` | Maven Central: `com.b4n1:b4n1-db:0.1.6` (0.2.3 pending there) |
 
 ## License
 
